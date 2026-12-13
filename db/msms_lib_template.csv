@@ -1,0 +1,4 @@
+compound,adduct,precursor_mz,Fragments,lib_source
+Retinol,[M+H-H2O]+,269.226,269.226;251.215;119.086,fiora_predicted
+Retinal,[M+H-H2O]+,267.211,267.211;249.201;107.086,fiora_predicted
+L-Ascorbic_Acid,[M-H]-,175.024,175.024;157.013;87.008,fiora_predicted

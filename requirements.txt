@@ -5,3 +5,5 @@ chardet
 tqdm
 pyopenms
 matchms
+pymzml
+openpyxl

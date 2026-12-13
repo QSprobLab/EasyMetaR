@@ -1,4 +1,4 @@
-# LC‑MS/MS Metabolomics Data Processing Workflow
+﻿# LC‑MS/MS Metabolomics Data Processing Workflow
 
 This repository contains a set of Python scripts that automate the analysis of metabolomics data acquired with liquid chromatography tandem mass spectrometry (LC‑MS/MS). The workflow is designed to work on **Windows, Linux** and **macOS** and can be run directly from the command line or integrated into a GitHub Actions CI pipeline.
 
@@ -11,6 +11,7 @@ This repository contains a set of Python scripts that automate the analysis of m
 - [Installation](#installation)
 - [Folder Structure](#folder-structure)
 - [Scripts & Usage](#scripts--usage)
+- [MSI confidence-level workflow (v2)](#msi-confidence-level-workflow-v2)
 - [Troubleshooting](#troubleshooting)
 - [License](#license)
 
@@ -143,6 +144,56 @@ python script/fill_and_tic.py
 It expects `feature_table_raw.csv` in the current directory and writes `feature_table.csv`.
 
 ---
+
+## MSI confidence-level workflow (v2)
+
+The v2 scripts extend the original three-step pipeline with **MS2 validation and
+MSI confidence levels (Level 3 / Level 4)**, multi-polarity handling, QC-evidence
+transfer for MS1-only biological samples, MGF input, and reference-library
+augmentation. Full scenario-by-scenario recipes are in
+[`doc/workflows.md`](doc/workflows.md).
+
+| Script | Role |
+|---|---|
+| `extract_targets_pra_allmsms.py` | MS1 target extraction (per polarity, RT-aware, mzML/mzXML, seconds/minutes auto-detect). Supersedes `extract_targets_pra.py`. |
+| `validate_by_msms.py` | MS2 annotation against a spectra library; assigns MSI Level 3 / Level 4 with isomer ambiguity handling; mzML **and** MGF input; optional `--qc_evidence` transfer. |
+| `annotate_msms_to_targets.py` | Merges `validate_by_msms.py` summaries onto the target tables (pos-only or pos+neg) and writes compound-level `msi_level_compound`. |
+| `postprocess_qc_rsc.py` | Builds `feature_table.csv` / `feature_info.csv`, propagates MSI levels and adds `evidence_tier` (`MS2_fragments`, `MS2_precursor_only`, `MS1_mass_RT`). |
+| `serum_rt_anchors.py` | Builds compound-level RT anchors from QC DDA MS2 when QC chromatograms are too sparse to learn RT references. |
+| `fill_db_from_kegg.py` / `build_combined_msms_lib.py` | Fill a target DB from a KEGG-for-MetEx workbook and merge fiora-predicted with KEGG-predicted spectra into one library. |
+
+Quick start (see `doc/workflows.md` for the four supported scenarios —
+dual-polarity tissue, single-polarity plasma/serum, MGF-only MS2, library
+augmentation):
+
+```bash
+python script/extract_targets_pra_allmsms.py --mode pos \
+    --db db/ms1_polar_db_RT_final.csv --work_dir data/pos \
+    --mz_tolerance 10 --output_suffix _filtered
+
+python script/validate_by_msms.py --targets targets_pos_filtered.csv \
+    --db db/msms_lib_pos.csv --work_dir data/pos --mode pos \
+    --ms2_source auto --ms2_rt_window 0.5 --output_suffix _final
+
+python script/annotate_msms_to_targets.py \
+    --pos_targets targets_pos_filtered.csv \
+    --pos_summary targets_pos_msms_summary_final.csv \
+    --pos_output targets_pos_filtered_annotated.csv
+
+python script/postprocess_qc_rsc.py \
+    --pos targets_pos_filtered_annotated.csv \
+    --db db/ms1_polar_db_RT_final.csv \
+    --output-tab feature_table.csv --output-info feature_info.csv
+```
+
+Confidence rules in one paragraph: Level 3 requires a matching precursor adduct
+(≤ 20 ppm by default), ≥ 2 matched fragments (≤ 20 ppm), fragment coverage
+≥ 0.5, and no unresolvable isomer ambiguity; everything else (accurate mass +
+RT only, or precursor-only MS2) is Level 4. Level 2 is not assigned from
+predicted spectra; `--allow_msi_level2` is retained only for legacy runs.
+
+---
+
 
 ## Full Workflow Example
 

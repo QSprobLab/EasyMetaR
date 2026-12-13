@@ -1,0 +1,4 @@
+compound_name,Molecular_Formula,MonoisotopicMass,smiles,inchikey,HMDB_ID,KEGGID,origin,RT_pos,RT_neg,RT_pos_source,RT_neg_source,Fragments,Fragments_neg,frag_source
+Retinol,C20H30O,286.2297,CC1=C(C(CCC1)(C)C)C=CC(=CC=CC(C)CO)C,FPIPGXGPPPQFEQ-OVSJKPMPSA-N,HMDB0000305,C00473,retinoid,10.90,,measured,,269.226;251.215;119.086,,fiora_predicted
+Retinal,C20H28O,284.2140,CC1=C(C(CCC1)(C)C)C=CC(=CC=CC=O)C,NCYCWDOXHIHOFK-LJEFJELSSA-N,HMDB0001508,C00376,retinoid,10.88,,measured,,267.211;249.201;107.086,,fiora_predicted
+L-Ascorbic_Acid,C6H8O6,176.0321,OC1=C(O)C(=O)OC1C(O)CO,CIWBSHSKHKDKBQ-JLAZNSOCSA-N,HMDB0000044,C00072,antioxidant,1.20,,predicted,,175.024;157.013;87.008,,fiora_predicted
